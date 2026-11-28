@@ -1,11 +1,102 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import http from 'node:http';
+import sea from 'node:sea';
+import { execSync, spawnSync } from 'node:child_process';
 import { DiscordIPCClient } from './discord-ipc.js';
 
 const HOST = '127.0.0.1';
 const PORT = Number(process.env.PORT) || 28765;
 const DEFAULT_CLIENT_ID = process.env.DISCORD_CLIENT_ID || '1576362999352922204';
 const STALE_TIMEOUT_MS = 45000;
-const BRIDGE_VERSION = '1.0.0';
+const BRIDGE_VERSION = '1.1.0';
+
+function isRunningAsSea() {
+  try {
+    return Boolean(sea && typeof sea.isSea === 'function' && sea.isSea());
+  } catch {
+    return false;
+  }
+}
+
+function maybeSelfInstallWindowsExe() {
+  if (process.platform !== 'win32') return;
+  if (!isRunningAsSea()) return;
+  if (process.argv.includes('--daemon') || process.argv.includes('--no-install')) return;
+
+  const localAppData = process.env.LOCALAPPDATA;
+  const appData = process.env.APPDATA;
+  if (!localAppData || !appData) return;
+
+  const installDir = path.join(localAppData, 'YTM-Discord-Bridge');
+  const installExePath = path.join(installDir, 'YTM-Discord-Bridge.exe');
+  const currentExe = path.resolve(process.execPath).toLowerCase();
+
+  if (currentExe === path.resolve(installExePath).toLowerCase()) {
+    return;
+  }
+
+  try {
+    execSync(`taskkill /FI "PID ne ${process.pid}" /IM YTM-Discord-Bridge.exe /F`, {
+      stdio: 'ignore'
+    });
+  } catch {
+    // Ignore if no previous instance is running
+  }
+
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 400);
+
+  fs.mkdirSync(installDir, { recursive: true });
+  fs.copyFileSync(process.execPath, installExePath);
+
+  const startupDir = path.join(appData, 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'Startup');
+  const vbsPath = path.join(startupDir, 'YTM-Discord-Bridge.vbs');
+  fs.mkdirSync(startupDir, { recursive: true });
+
+  const vbsContent = [
+    'Set WshShell = CreateObject("WScript.Shell")',
+    `WshShell.CurrentDirectory = "${installDir}"`,
+    `WshShell.Run """${installExePath}"" --daemon", 0, False`,
+    ''
+  ].join('\r\n');
+  fs.writeFileSync(vbsPath, vbsContent, 'utf8');
+
+  const uninstallBat = [
+    '@echo off',
+    'chcp 65001 >nul',
+    `if exist "${vbsPath}" del /f /q "${vbsPath}"`,
+    'taskkill /IM YTM-Discord-Bridge.exe /F >nul 2>&1',
+    `rmdir /s /q "${installDir}"`,
+    'echo [OK] YTM Discord Bridge desinstalle.',
+    'pause',
+    ''
+  ].join('\r\n');
+  fs.writeFileSync(path.join(installDir, 'Desinstaller.bat'), uninstallBat, 'utf8');
+
+  spawnSync('wscript.exe', [vbsPath], { stdio: 'ignore', windowsHide: true });
+
+  const msgVbsPath = path.join(os.tmpdir(), `ytm-bridge-ok-${process.pid}.vbs`);
+  const msgVbs = [
+    'Set WshShell = CreateObject("WScript.Shell")',
+    'WshShell.Popup "YTM Discord Bridge est installé et actif !" & vbCrLf & vbCrLf & "Il démarrera automatiquement avec Windows." & vbCrLf & "Retournez dans votre navigateur et ouvrez YouTube Music.", 0, "YTM Discord Bridge", 64',
+    ''
+  ].join('\r\n');
+  try {
+    fs.writeFileSync(msgVbsPath, msgVbs, 'utf8');
+    spawnSync('wscript.exe', [msgVbsPath], { stdio: 'ignore' });
+  } finally {
+    try {
+      fs.unlinkSync(msgVbsPath);
+    } catch {
+      // Ignore cleanup errors
+    }
+  }
+
+  process.exit(0);
+}
+
+maybeSelfInstallWindowsExe();
 
 const ipc = new DiscordIPCClient(DEFAULT_CLIENT_ID);
 
@@ -333,6 +424,17 @@ const server = http.createServer(async (req, res) => {
   }
 
   sendJson(res, 404, { ok: false, error: 'Not found' });
+});
+
+server.on('error', (err) => {
+  if (err && err.code === 'EADDRINUSE') {
+    console.log(`[Bridge] Le pont tourne déjà sur http://${HOST}:${PORT}.`);
+    ipc.destroy();
+    process.exit(0);
+  }
+  console.error('[Bridge] Erreur serveur HTTP:', err?.message || err);
+  ipc.destroy();
+  process.exit(1);
 });
 
 server.listen(PORT, HOST, () => {

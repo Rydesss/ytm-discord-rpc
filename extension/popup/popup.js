@@ -1,5 +1,7 @@
 const enabledToggle = document.getElementById('enabled-toggle');
 const connSubtitle = document.getElementById('conn-subtitle');
+const bridgeInstallBanner = document.getElementById('bridge-install-banner');
+const openWelcomeBtn = document.getElementById('open-welcome-btn');
 const rpcBadge = document.getElementById('rpc-badge');
 const previewCover = document.getElementById('preview-cover');
 const previewTitle = document.getElementById('preview-title');
@@ -85,11 +87,14 @@ function renderSnapshot(snap) {
     const userLabel = bridgeStatus.discordUser?.global_name || bridgeStatus.discordUser?.username || 'Connecté';
     connSubtitle.textContent = `Discord connecté · ${userLabel}`;
     connSubtitle.classList.add('ok');
+    bridgeInstallBanner.classList.add('hidden');
   } else if (bridgeStatus?.bridgeConnected) {
     connSubtitle.textContent = 'Pont actif — Discord Desktop non détecté';
     connSubtitle.classList.add('warn');
+    bridgeInstallBanner.classList.add('hidden');
   } else {
-    connSubtitle.textContent = 'Pont local hors ligne (lancez start-bridge.bat)';
+    connSubtitle.textContent = 'Pont local hors ligne';
+    bridgeInstallBanner.classList.remove('hidden');
   }
 
   rpcBadge.classList.remove('live');
@@ -171,6 +176,10 @@ enabledToggle.addEventListener('change', async () => {
     type: 'UPDATE_SETTINGS',
     settings: { enabled: enabledToggle.checked }
   });
+});
+
+openWelcomeBtn.addEventListener('click', () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL('welcome/welcome.html') });
 });
 
 createRoomBtn.addEventListener('click', async () => {

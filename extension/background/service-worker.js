@@ -541,10 +541,13 @@ function joinRoom(roomCode, nickname, customServerUrl) {
   });
 }
 
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async (details) => {
   await loadSettings();
   chrome.alarms.create(HEARTBEAT_ALARM, { periodInMinutes: 0.33 });
   refreshBridgeStatus();
+  if (details?.reason === 'install') {
+    chrome.tabs.create({ url: chrome.runtime.getURL('welcome/welcome.html') });
+  }
 });
 
 chrome.runtime.onStartup.addListener(async () => {

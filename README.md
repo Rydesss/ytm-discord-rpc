@@ -4,14 +4,16 @@ Affiche automatiquement ce que vous écoutez sur **YouTube Music** directement s
 
 ---
 
-## Pour un ami (installation Windows en 2 minutes, sans Node.js)
+## Installation « Zéro Technique » (2 clics, sans Node.js)
 
-1. Téléchargez le pack prêt à l'emploi (`ytm-discord-rpc-windows.zip`) depuis la dernière release :
-   👉 https://github.com/Rydesss/ytm-discord-rpc/releases/latest
-2. Dézippez le dossier où vous voulez.
-3. Double-cliquez sur **`1-Lancer-Bridge.bat`** (ou **`2-Activer-Demarrage-Auto-Windows.bat`** pour qu'il démarre automatiquement et silencieusement avec Windows).
-4. Dans **Brave / Chrome / Edge**, ouvrez `brave://extensions` (ou `chrome://extensions`), activez le **Mode développeur**, cliquez sur **Charger l'extension non empaquetée**, puis sélectionnez le sous-dossier **`extension/`**.
-5. Ouvrez [music.youtube.com](https://music.youtube.com) et lancez un morceau !
+1. **Extension navigateur** :
+   - Installez l'extension depuis le Chrome Web Store *(ou téléchargez [`ytm-discord-rpc-windows.zip`](https://github.com/Rydesss/ytm-discord-rpc/releases/latest) et chargez `extension/` dans `brave://extensions` / `chrome://extensions`)*.
+   - Dès l'installation, une page de bienvenue s'ouvre automatiquement dans votre navigateur.
+2. **Pont Windows (`YTM-Discord-Bridge.exe`)** :
+   - Téléchargez directement le fichier unique :
+     👉 https://github.com/Rydesss/ytm-discord-rpc/releases/latest/download/YTM-Discord-Bridge.exe
+   - Double-cliquez dessus : il s'installe tout seul dans `%LOCALAPPDATA%\YTM-Discord-Bridge\`, s'ajoute au démarrage silencieux de Windows, et connecte votre Discord automatiquement.
+3. Ouvrez [music.youtube.com](https://music.youtube.com) et lancez un morceau !
 
 ---
 
@@ -32,6 +34,6 @@ Pour écouter ensemble avec vos amis sur Internet (y compris via le bouton Disco
 
 ## Architecture du dépôt
 
-- `extension/` — Extension navigateur Chromium Manifest V3 (Chrome, Edge, Brave, Opera, Vivaldi).
-- `bridge/` — Pont local léger (sans dépendance npm) entre l'extension et Discord Desktop (`\\.\pipe\discord-ipc-0`), compilable en `.exe` autonome via `node bridge/build-exe.mjs`.
+- `extension/` — Extension navigateur Chromium Manifest V3 (avec page d'accueil `welcome/` et bannière d'installation rapide).
+- `bridge/` — Pont local léger (sans dépendance npm) entre l'extension et Discord Desktop (`\\.\pipe\discord-ipc-0`), compilé en `YTM-Discord-Bridge.exe` auto-installable via `node bridge/build-exe.mjs`.
 - `server/` — Serveur WebSocket **Listen Together** + page web de secours (`/room/:code`).

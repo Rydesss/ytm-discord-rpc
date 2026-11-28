@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bienvenue — YTM Discord Presence</title>
+  <link rel="stylesheet" href="welcome.css" />
+</head>
+<body>
+  <main class="page">
+    <div class="hero">
+      <img src="../icons/icon128.png" alt="YTM Discord RPC" class="logo" />
+      <div>
+        <h1>YTM Discord Presence & Listen Together</h1>
+        <p class="subtitle">Configuration ultra-rapide en 1 clic — aucune connaissance technique requise.</p>
+      </div>
+    </div>
+
+    <section class="step-card done">
+      <div class="step-badge">1</div>
+      <div class="step-content">
+        <div class="step-title">Extension navigateur installée ✅</div>
+        <div class="step-desc">L'extension est prête dans ton navigateur.</div>
+      </div>
+    </section>
+
+    <section id="step-bridge" class="step-card">
+      <div class="step-badge">2</div>
+      <div class="step-content">
+        <div id="bridge-title" class="step-title">Installer le pont Windows vers Discord</div>
+        <div id="bridge-desc" class="step-desc">
+          Par sécurité, les navigateurs bloquent l'accès direct à Discord. Ce petit programme officiel
+          fait le lien silencieusement en arrière-plan (aucun Node.js requis).
+        </div>
+
+        <div id="download-box" class="action-box">
+          <a
+            id="download-btn"
+            class="btn btn-primary"
+            href="https://github.com/Rydesss/ytm-discord-rpc/releases/latest/download/YTM-Discord-Bridge.exe"
+            target="_blank"
+            rel="noopener"
+          >
+            ⬇ Télécharger YTM-Discord-Bridge.exe
+          </a>
+          <p class="hint">
+            Une fois téléchargé, double-clique dessus : il s'installe tout seul et démarre automatiquement avec Windows.
+            <br />
+            <em>(Si Windows affiche « Windows a protégé votre ordinateur », clique sur <strong>Informations complémentaires</strong> puis <strong>Exécuter quand même</strong>.)</em>
+          </p>
+        </div>
+
+        <div id="discord-wait-box" class="action-box hidden">
+          <div class="status-pill warn">Pont actif ✅ — Ouvre Discord Desktop pour terminer la connexion…</div>
+        </div>
+
+        <div id="ready-box" class="action-box hidden">
+          <div id="ready-user" class="status-pill ok">✅ Connecté à Discord !</div>
+          <a class="btn btn-ytm" href="https://music.youtube.com" target="_blank" rel="noopener">
+            🎵 Ouvrir YouTube Music
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Statut vérifié automatiquement toutes les 2 secondes</span>
+      <span id="live-dot" class="dot"></span>
+    </footer>
+  </main>
+  <script src="welcome.js"></script>
+</body>
+</html>
