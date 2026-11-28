@@ -1,0 +1,10 @@
+{
+  "name": "ytm-discord-bridge",
+  "version": "1.0.0",
+  "description": "Local HTTP to Discord IPC Rich Presence bridge for YouTube Music",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  }
+}

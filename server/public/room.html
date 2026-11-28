@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Listen Together — YouTube Music</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #151923;
+      --border: #252b3b;
+      --text: #f3f5f8;
+      --muted: #98a2b3;
+      --ytm: #ff1e3c;
+      --discord: #5865f2;
+      --ok: #23a55a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1b1f33 0%, var(--bg) 55%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(88, 101, 242, 0.16);
+      border: 1px solid rgba(88, 101, 242, 0.45);
+      color: #c9d0ff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.live { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .track-card {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .cover {
+      width: 76px;
+      height: 76px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #202534;
+      flex-shrink: 0;
+    }
+    .track-meta { min-width: 0; flex: 1; }
+    .track-title {
+      font-size: 17px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-artist {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-host {
+      font-size: 12px;
+      color: #c9d0ff;
+      margin-top: 8px;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-ytm { background: var(--ytm); color: #fff; }
+    .btn-discord { background: var(--discord); color: #fff; }
+    .btn-ghost { background: #222838; color: var(--text); }
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    #yt-player { width: 100%; height: 100%; }
+    .status-line {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .join-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    input {
+      flex: 1;
+      background: #0e1118;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="brand">
+        <span>🎵</span>
+        <span>Listen Together — YouTube Music</span>
+      </div>
+      <div class="badge">
+        <span id="conn-dot" class="dot"></span>
+        <span id="room-label">Session</span>
+      </div>
+    </div>
+
+    <div id="join-form" class="join-box">
+      <input id="nickname-input" type="text" placeholder="Ton pseudo" maxlength="24" value="Invité" />
+      <input id="code-input" type="text" placeholder="Code session (ex: AB12CD)" maxlength="10" />
+      <button id="join-btn" class="btn btn-discord">Rejoindre</button>
+    </div>
+
+    <div class="track-card">
+      <img id="cover" class="cover" alt="Pochette" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%23202534'/%3E%3C/svg%3E" />
+      <div class="track-meta">
+        <div id="track-title" class="track-title">En attente de musique...</div>
+        <div id="track-artist" class="track-artist">Connecté à la session</div>
+        <div id="track-host" class="track-host"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a id="open-ytm-btn" class="btn btn-ytm" href="https://music.youtube.com" target="_blank" rel="noopener">
+        Ouvrir dans YouTube Music (avec l'extension)
+      </a>
+      <button id="enable-audio-btn" class="btn btn-discord hidden">
+        Activer / Resynchroniser le lecteur web
+      </button>
+    </div>
+
+    <div class="player-wrap">
+      <div id="yt-player"></div>
+    </div>
+
+    <div class="status-line">
+      <span id="sync-status">Connexion au serveur...</span>
+      <span id="participants-status">0 participant</span>
+    </div>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    const pathMatch = location.pathname.match(/\/room\/([A-Za-z0-9]+)/);
+    const params = new URLSearchParams(location.search);
+    let roomCode = (pathMatch ? pathMatch[1] : params.get('room') || '').toUpperCase();
+    document.getElementById('code-input').value = roomCode;
+
+    const connDot = document.getElementById('conn-dot');
+    const roomLabel = document.getElementById('room-label');
+    const trackTitleEl = document.getElementById('track-title');
+    const trackArtistEl = document.getElementById('track-artist');
+    const trackHostEl = document.getElementById('track-host');
+    const coverEl = document.getElementById('cover');
+    const openYtmBtn = document.getElementById('open-ytm-btn');
+    const enableAudioBtn = document.getElementById('enable-audio-btn');
+    const syncStatusEl = document.getElementById('sync-status');
+    const participantsEl = document.getElementById('participants-status');
+
+    let ws = null;
+    let player = null;
+    let playerReady = false;
+    let currentState = null;
+    let loadedVideoId = null;
+    let clockOffsetMs = 0;
+    let userInteracted = false;
+
+    window.onYouTubeIframeAPIReady = function () {
+      player = new YT.Player('yt-player', {
+        videoId: currentState?.videoId || '',
+        playerVars: {
+          autoplay: 1,
+          controls: 1,
+          rel: 0
+        },
+        events: {
+          onReady: () => {
+            playerReady = true;
+            if (currentState) applyState(currentState, true);
+          },
+          onError: () => {
+            syncStatusEl.textContent = 'Cette piste bloque la lecture intégrée : utilise le bouton YouTube Music.';
+          }
+        }
+      });
+    };
+
+    function wsEndpoint() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      return `${proto}//${location.host}/ws`;
+    }
+
+    function updateOpenYtmLink() {
+      const videoId = currentState?.videoId;
+      const base = videoId
+        ? `https://music.youtube.com/watch?v=${encodeURIComponent(videoId)}`
+        : 'https://music.youtube.com';
+      const url = new URL(base);
+      if (roomCode) url.searchParams.set('ytm_room', roomCode);
+      url.searchParams.set('ytm_server', wsEndpoint());
+      openYtmBtn.href = url.toString();
+    }
+
+    function updateMetadataUI(room) {
+      if (room) {
+        roomLabel.textContent = `Session ${room.code}`;
+        participantsEl.textContent = `${room.listenerCount} participant${room.listenerCount > 1 ? 's' : ''}`;
+        trackHostEl.textContent = `Hôte : ${room.hostName}`;
+      }
+      if (!currentState) return;
+      trackTitleEl.textContent = currentState.title || 'Titre inconnu';
+      trackArtistEl.textContent = [currentState.artist, currentState.album].filter(Boolean).join(' • ') || 'YouTube Music';
+      if (currentState.thumbnail) {
+        coverEl.src = currentState.thumbnail;
+      }
+      updateOpenYtmLink();
+    }
+
+    function computeExpectedPosition(state) {
+      if (!state) return 0;
+      if (!state.isPlaying) return state.position || 0;
+      const nowServer = Date.now() + clockOffsetMs;
+      const elapsedSec = Math.max(0, (nowServer - (state.updatedAt || nowServer)) / 1000);
+      return (state.position || 0) + elapsedSec;
+    }
+
+    function applyState(state, forceSeek = false) {
+      currentState = state;
+      updateMetadataUI();
+      if (!playerReady || !player || !state?.videoId) return;
+
+      const targetTime = computeExpectedPosition(state);
+
+      if (loadedVideoId !== state.videoId) {
+        loadedVideoId = state.videoId;
+        if (state.isPlaying) {
+          player.loadVideoById({ videoId: state.videoId, startSeconds: targetTime });
+        } else {
+          player.cueVideoById({ videoId: state.videoId, startSeconds: targetTime });
+        }
+        if (!userInteracted) {
+          enableAudioBtn.classList.remove('hidden');
+        }
+        return;
+      }
+
+      const actual = typeof player.getCurrentTime === 'function' ? player.getCurrentTime() : 0;
+      const drift = targetTime - actual;
+
+      if (forceSeek || Math.abs(drift) > 2.2) {
+        player.seekTo(targetTime, true);
+      }
+
+      const ytState = typeof player.getPlayerState === 'function' ? player.getPlayerState() : -1;
+      if (state.isPlaying && ytState !== YT.PlayerState.PLAYING && ytState !== YT.PlayerState.BUFFERING) {
+        player.playVideo();
+      } else if (!state.isPlaying && ytState === YT.PlayerState.PLAYING) {
+        player.pauseVideo();
+      }
+    }
+
+    function connect() {
+      if (!roomCode) {
+        syncStatusEl.textContent = 'Entre un code de session pour rejoindre.';
+        return;
+      }
+      if (ws) {
+        ws.close();
+      }
+
+      ws = new WebSocket(wsEndpoint());
+      ws.addEventListener('open', () => {
+        connDot.classList.add('live');
+        syncStatusEl.textContent = `Connecté à la session ${roomCode}`;
+        ws.send(JSON.stringify({ type: 'ping', clientTime: Date.now() }));
+        ws.send(JSON.stringify({
+          type: 'join_room',
+          roomCode,
+          nickname: document.getElementById('nickname-input').value.trim() || 'Invité'
+        }));
+      });
+
+      ws.addEventListener('message', (event) => {
+        let msg;
+        try { msg = JSON.parse(event.data); } catch { return; }
+
+        if (msg.type === 'pong') {
+          const rtt = Date.now() - msg.clientTime;
+          clockOffsetMs = msg.serverTime + rtt / 2 - Date.now();
+        } else if (msg.type === 'room_joined' || msg.type === 'room_update') {
+          if (msg.room?.state) {
+            currentState = msg.room.state;
+            applyState(currentState, msg.type === 'room_joined');
+          }
+          updateMetadataUI(msg.room);
+        } else if (msg.type === 'state_update') {
+          applyState(msg.state);
+        } else if (msg.type === 'error') {
+          syncStatusEl.textContent = msg.error || 'Erreur session';
+        }
+      });
+
+      ws.addEventListener('close', () => {
+        connDot.classList.remove('live');
+        syncStatusEl.textContent = 'Déconnecté du serveur.';
+      });
+    }
+
+    document.getElementById('join-btn').addEventListener('click', () => {
+      roomCode = document.getElementById('code-input').value.trim().toUpperCase();
+      userInteracted = true;
+      connect();
+    });
+
+    enableAudioBtn.addEventListener('click', () => {
+      userInteracted = true;
+      enableAudioBtn.classList.add('hidden');
+      if (currentState) applyState(currentState, true);
+    });
+
+    setInterval(() => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'ping', clientTime: Date.now() }));
+      }
+      if (currentState && currentState.isPlaying) {
+        applyState(currentState, false);
+      }
+    }, 5000);
+
+    updateOpenYtmLink();
+    if (roomCode) connect();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: ytm-listen-together
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: node index.js
+    healthCheckPath: /health
