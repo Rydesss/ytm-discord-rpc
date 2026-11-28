@@ -17,18 +17,14 @@ Affiche automatiquement ce que vous écoutez sur **YouTube Music** directement s
 
 ---
 
-## Déployer le serveur Listen Together gratuitement (0 € sur Render)
+## Serveur Listen Together (déjà configuré gratuitement)
 
-Pour écouter ensemble avec vos amis sur Internet (y compris via le bouton Discord **Écouter ensemble**) :
+L'extension est **déjà préconfigurée** avec le serveur en ligne sur Render (`https://ytm-listen-together.onrender.com`) : le bouton Discord **Écouter ensemble** fonctionne immédiatement entre amis sans rien régler !
+*(Vos amis qui veulent uniquement rejoindre votre session n'ont même pas besoin d'installer l'extension — le lien ouvre directement le lecteur web YouTube synchronisé sur `/room/CODE`.)*
 
-1. Cliquez sur le bouton / lien de déploiement Render gratuit (aucune carte bancaire requise) :
-   👉 https://render.com/deploy?repo=https://github.com/Rydesss/ytm-discord-rpc
-2. Une fois le déploiement terminé (~1 min), récupérez votre URL (`https://votre-app.onrender.com`).
-3. Dans la popup de l'extension → **Paramètres avancés** :
-   - **Serveur Listen Together (WebSocket)** : `wss://votre-app.onrender.com`
-   - **URL publique des liens** : `https://votre-app.onrender.com`
-
-*(Astuce : vos amis qui veulent uniquement rejoindre votre session n'ont même pas besoin d'installer l'extension — le lien ouvre un lecteur web YouTube synchronisé sur `/room/CODE`.)*
+*(Optionnel)* Si vous voulez héberger votre propre serveur Render gratuit (0 €, sans carte bancaire) :
+1. Déployez en 1 clic : 👉 https://render.com/deploy?repo=https://github.com/Rydesss/ytm-discord-rpc
+2. Dans la popup de l'extension → **Paramètres avancés**, indiquez votre URL en `wss://...` et `https://...`.
 
 ---
 

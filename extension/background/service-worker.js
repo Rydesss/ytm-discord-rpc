@@ -2,8 +2,8 @@ const DEFAULT_SETTINGS = {
   enabled: true,
   clientId: '1576362999352922204',
   bridgeUrl: 'http://127.0.0.1:28765',
-  serverUrl: 'ws://127.0.0.1:3789',
-  publicRoomBaseUrl: '',
+  serverUrl: 'wss://ytm-listen-together.onrender.com',
+  publicRoomBaseUrl: 'https://ytm-listen-together.onrender.com',
   showPaused: true,
   statusDisplayType: 1,
   nickname: 'Auditeur'
@@ -47,6 +47,15 @@ let lastRoomSyncKey = '';
 async function loadSettings() {
   const stored = await chrome.storage.local.get(DEFAULT_SETTINGS);
   settings = { ...DEFAULT_SETTINGS, ...stored };
+
+  if (settings.serverUrl === 'ws://127.0.0.1:3789' && !settings.publicRoomBaseUrl) {
+    settings.serverUrl = DEFAULT_SETTINGS.serverUrl;
+    settings.publicRoomBaseUrl = DEFAULT_SETTINGS.publicRoomBaseUrl;
+    await chrome.storage.local.set({
+      serverUrl: settings.serverUrl,
+      publicRoomBaseUrl: settings.publicRoomBaseUrl
+    });
+  }
 }
 
 function getInviteUrl() {
@@ -564,6 +573,9 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
       const res = await fetchBridge('/heartbeat', 'POST', {});
       bridgeStatus.bridgeConnected = true;
       bridgeStatus.discordConnected = Boolean(res.discordConnected);
+      if (!res.hasActivePresence && currentTrack) {
+        await syncDiscordPresence(true);
+      }
     } catch {
       bridgeStatus.bridgeConnected = false;
       bridgeStatus.discordConnected = false;

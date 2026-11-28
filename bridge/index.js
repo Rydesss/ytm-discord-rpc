@@ -10,7 +10,7 @@ const HOST = '127.0.0.1';
 const PORT = Number(process.env.PORT) || 28765;
 const DEFAULT_CLIENT_ID = process.env.DISCORD_CLIENT_ID || '1576362999352922204';
 const STALE_TIMEOUT_MS = 45000;
-const BRIDGE_VERSION = '1.1.0';
+const BRIDGE_VERSION = '1.1.1';
 
 function isRunningAsSea() {
   try {

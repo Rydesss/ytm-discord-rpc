@@ -26,7 +26,11 @@
 
   function upgradeThumbnailUrl(rawUrl, videoId) {
     if (rawUrl && rawUrl.startsWith('https://')) {
-      if (rawUrl.includes('lh3.googleusercontent.com') || rawUrl.includes('yt3.ggpht.com')) {
+      if (
+        rawUrl.includes('lh3.googleusercontent.com') ||
+        rawUrl.includes('yt3.googleusercontent.com') ||
+        rawUrl.includes('yt3.ggpht.com')
+      ) {
         const upgraded = rawUrl.replace(/=w\d+-h\d+[^&?\s]*/i, '=w544-h544-l90-rj');
         if (upgraded.length <= 256) return upgraded;
       }
